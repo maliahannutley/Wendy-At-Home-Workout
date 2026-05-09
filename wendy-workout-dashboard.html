@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wendy's Weekly Workout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --rose:#b5617a;--rose-light:#f9eef2;--rose-mid:#e8c5d0;--rose-dark:#8a3f58;
+    --cream:#fdf8f4;--cream-dark:#f0e8e0;--cream-border:#e2d5c8;
+    --charcoal:#2a2320;--soft:#6b5a54;--muted:#9e8880;
+    --gold:#c4933f;--gold-light:#fdf4e3;
+    --radius:16px;--radius-sm:10px;
+  }
+  body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--charcoal);min-height:100vh;font-weight:300}
+  .page{max-width:720px;margin:0 auto;padding-bottom:4rem}
+
+  /* ── HEADER ── */
+  .header{
+    background:linear-gradient(135deg,var(--rose-dark) 0%,var(--rose) 60%,#c47a8f 100%);
+    padding:2.5rem 2rem 2rem;border-radius:0 0 28px 28px;
+    position:relative;overflow:hidden
+  }
+  .header::before{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,0.06)}
+  .header::after{content:'';position:absolute;left:-30px;bottom:-50px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,0.04)}
+  .header-eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.65);margin-bottom:8px;position:relative}
+  .header-name{font-family:'Cormorant Garamond',serif;font-size:36px;color:#fff;line-height:1.1;position:relative;font-weight:400}
+  .header-name em{font-style:italic;opacity:0.85}
+  .header-sub{font-size:13px;color:rgba(255,255,255,0.72);margin-top:8px;position:relative;line-height:1.6;font-weight:300}
+  .header-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;position:relative}
+  .header-pill{font-size:11px;padding:4px 11px;border-radius:20px;background:rgba(255,255,255,0.14);color:rgba(255,255,255,0.9);letter-spacing:0.3px}
+
+  /* ── PROGRESS ── */
+  .top-section{padding:1.5rem 1.75rem 0}
+  .progress-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .progress-label{font-size:12px;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase}
+  .progress-count{font-size:13px;font-weight:500;color:var(--rose)}
+  .track{height:5px;background:var(--cream-border);border-radius:3px;overflow:hidden}
+  .fill{height:100%;background:linear-gradient(90deg,var(--rose-dark),var(--rose));border-radius:3px;transition:width 0.5s ease}
+
+  /* ── STATS ── */
+  .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:1rem 1.75rem 0}
+  .stat{background:#fff;border:1.5px solid var(--cream-border);border-radius:var(--radius-sm);padding:12px 10px;text-align:center}
+  .stat-n{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--rose);line-height:1}
+  .stat-l{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:0.5px;text-transform:uppercase}
+
+  /* ── SECTION HEADERS ── */
+  .section-outer{padding:1.25rem 1.75rem 0}
+  .section-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--cream-border)}
+
+  /* ── CARDS ── */
+  .card{background:#fff;border:1.5px solid var(--cream-border);border-radius:var(--radius);overflow:hidden;transition:border-color 0.3s,background 0.3s;margin-bottom:10px}
+  .card.done{border-color:var(--rose-mid);background:var(--rose-light)}
+
+  .card-head{padding:14px 16px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:1px solid var(--cream-border)}
+  .card.done .card-head{border-color:var(--rose-mid)}
+  .card-title{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--charcoal);font-weight:600}
+  .card-sub{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4;font-weight:300}
+
+  .check-circle{width:26px;height:26px;border-radius:50%;border:2px solid var(--cream-border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.25s;background:#fff;flex-shrink:0;margin-top:2px}
+  .check-circle:hover{border-color:var(--rose);background:var(--rose-light)}
+  .check-circle.active{background:var(--rose);border-color:var(--rose)}
+  .check-circle svg{display:none}
+  .check-circle.active svg{display:block}
+
+  .card-body{padding:14px 16px}
+  .group-label{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .group-name{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:400}
+  .badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500}
+  .badge-rose{background:var(--rose-light);color:var(--rose-dark)}
+  .badge-gold{background:var(--gold-light);color:#7a5a1a}
+  .badge-blue{background:#e8f0fc;color:#2a4a8a}
+
+  .ex-list{list-style:none;display:flex;flex-direction:column;gap:2px}
+  .ex-item{display:flex;flex-direction:column;border-radius:9px;overflow:hidden;transition:background 0.15s}
+
+  .ex-row{display:flex;align-items:center;gap:10px;padding:7px 10px;cursor:default}
+  .ex-item:hover .ex-row{background:rgba(0,0,0,0.025)}
+  .card.done .ex-item:hover .ex-row{background:rgba(181,97,122,0.07)}
+  .ex-item.ticked .ex-label{color:var(--muted);text-decoration:line-through}
+
+  .ex-box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--cream-border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;cursor:pointer}
+  .ex-item:hover .ex-box{border-color:#b09090}
+  .ex-item.ticked .ex-box{background:var(--rose);border-color:var(--rose)}
+
+  .ex-label{flex:1;font-size:13px;color:var(--soft);cursor:pointer;user-select:none;line-height:1.4;font-weight:300}
+  .ex-cue{font-size:10.5px;color:var(--muted);margin-top:1px;font-style:italic;font-weight:300}
+
+  .demo-btn{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--rose);background:var(--rose-light);border:1px solid var(--rose-mid);border-radius:20px;padding:4px 9px;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:background 0.15s;user-select:none;font-weight:400;font-family:'Jost',sans-serif;text-decoration:none}
+  .demo-btn:hover{background:var(--rose-mid)}
+
+
+
+  .divider{height:1px;background:var(--cream-border);margin:11px 0}
+  .card.done .divider{background:var(--rose-mid)}
+
+  /* ── TIP / EQUIP ── */
+  .tip{margin:0.5rem 1.75rem 0;background:#fff;border:1.5px solid var(--cream-border);border-radius:var(--radius);padding:1rem 1.25rem;font-size:13px;color:var(--soft);line-height:1.7;font-weight:300}
+  .tip strong{color:var(--charcoal);font-weight:500}
+  .equip{margin:1rem 1.75rem 0}
+  .equip-title{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .equip-pills{display:flex;flex-wrap:wrap;gap:7px}
+  .equip-pill{font-size:12px;padding:5px 12px;border-radius:20px;background:#fff;border:1.5px solid var(--cream-border);color:var(--soft);font-weight:300}
+  .footer{text-align:center;padding:3rem 1.75rem 1rem;font-size:12px;color:var(--muted);letter-spacing:0.5px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-eyebrow">Your personal plan</div>
+    <div class="header-name">Wendy's <em>Weekly</em> Workout</div>
+    <div class="header-sub">Once a week · 30 minutes · Resistance bands + light dumbbells (2–5 lbs)</div>
+    <div class="header-pills">
+      <span class="header-pill">Glute Activation</span>
+      <span class="header-pill">Core</span>
+      <span class="header-pill">Toned Legs</span>
+      <span class="header-pill">Pilates Arms</span>
+    </div>
+  </div>
+
+  <div class="top-section">
+    <div class="progress-row">
+      <span class="progress-label">This week</span>
+      <span class="progress-count" id="prog-txt">0 of 4 sections</span>
+    </div>
+    <div class="track"><div class="fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-n" id="s-done">0</div><div class="stat-l">Sections done</div></div>
+    <div class="stat"><div class="stat-n" id="s-ex">0</div><div class="stat-l">Exercises ticked</div></div>
+    <div class="stat"><div class="stat-n">30<span style="font-size:16px">min</span></div><div class="stat-l">Session goal</div></div>
+  </div>
+
+  <div id="sections-root"></div>
+
+  <div class="tip">
+    <strong>How to use:</strong> Tap <strong>▶ Watch</strong> next to any exercise to open a demo video on YouTube in a new tab. Tick off each exercise as you go. When a full section is complete, tap the ✓ circle in the top-right to mark it done. Work through all five sections in order for the best flow! 💪
+  </div>
+
+  <div class="equip">
+    <div class="equip-title">What you'll need</div>
+    <div class="equip-pills">
+      <span class="equip-pill">Light resistance band</span>
+      <span class="equip-pill">Medium resistance band</span>
+      <span class="equip-pill">Dumbbells (2–5 lbs)</span>
+      <span class="equip-pill">Yoga mat</span>
+      <span class="equip-pill">Water bottle</span>
+    </div>
+  </div>
+
+  <div class="footer">Designed just for you, Wendy ✦ You've got this!</div>
+</div>
+
+<script>
+const PLAN = [
+  {
+    label:"Warm-Up",
+    badge:"", badgeType:"",
+    title:"Warm-Up",
+    sub:"5 minutes · Get the body ready",
+    groups:[
+      {
+        name:"Full body activation", badge:"badge-gold", badgeLabel:"no equipment",
+        exercises:[
+          {name:"Standing hip circles — 10 each direction",      cue:"Hands on hips, draw big circles with your hips. Loosen up those joints!",         vid:"La3xYT8MGks"},
+          {name:"Bodyweight squats — 12 reps",                   cue:"Feet shoulder-width, toes slightly out. Sit back and down, drive through heels.",   vid:"9ZuXKqRbT9k"},
+          {name:"Squat to twist — 10 reps",                      cue:"Squat down, stand up and rotate torso left then right alternating. Wakes up the core!", vid:"h6XyzlM8m24"},
+          {name:"Lateral leg swings — 10 each side",             cue:"Hold a wall for balance. Swing leg side to side in a controlled arc.",             vid:"La3xYT8MGks"},
+          {name:"Marching in place — 60 seconds",                cue:"Drive knees up to hip height, swing arms. Gets the heart going gently!",            vid:"FHq2eMocsBI"},
+          {name:"Glute bridges — 12 reps",                       cue:"Feet flat, squeeze glutes and drive hips up. Hold 1 sec at top. No band needed here.", vid:"GjLPEfu5PN0"},
+        ]
+      }
+    ]
+  },
+  {
+    label:"Circuit 1",
+    title:"Floor Work",
+    sub:"~10 minutes · Mat + resistance band",
+    groups:[
+      {
+        name:"Glute activation — tabletop/4-point", badge:"badge-rose", badgeLabel:"resistance band",
+        exercises:[
+          {name:"Banded donkey kicks — 3 × 12 each side",        cue:"On all fours. Band above knees. Keep back flat, kick heel toward ceiling. Slow & squeeze!", vid:"NBQN0H6tBZg"},
+          {name:"Banded fire hydrants — 3 × 12 each side",       cue:"Stay in tabletop. Lift knee out to the side like a dog at a fire hydrant. Squeeze outer glute.", vid:"Gn7b4qVxFYA"},
+        ]
+      },
+      {
+        name:"Core strengthening", badge:"badge-blue", badgeLabel:"bodyweight",
+        exercises:[
+          {name:"Dead bugs — 3 × 8 each side",                   cue:"Lie on back, arms up, legs at tabletop. Slowly extend opposite arm & leg. Breathe out as you extend. Back stays flat!", vid:"bxn9FBrt4-A"},
+          {name:"Bird-dog — 3 × 10 each side, 2 sec hold",       cue:"On all fours. Extend opposite arm and leg together. Hold 2 secs. Don't let hips rotate!", vid:"wGh2fZU20-M"},
+        ]
+      }
+    ]
+  },
+  {
+    label:"Circuit 2",
+    title:"Standing Legs",
+    sub:"~12 minutes · Resistance band + dumbbells",
+    groups:[
+      {
+        name:"Standing — glute & quad toning", badge:"badge-rose", badgeLabel:"band + dumbbells",
+        exercises:[
+          {name:"Banded sumo squats — 3 × 12",                   cue:"Wide stance, toes out, band above knees. Push knees OUT against band as you squat. Feel the inner thigh & glute!", vid:"-geWnizVwQU"},
+          {name:"Banded lateral abduction walks — 3 × 12 each direction", cue:"Band above knees, slight squat. Step side to side keeping tension on band. Don't let knees cave in.", vid:"5wUk8wQNUT8"},
+          {name:"Reverse lunges — 3 × 10 each side",             cue:"Dumbbells at sides. Step BACK not forward — easier on knees. Both knees to 90°. Push through front heel to stand.", vid:"xrPteyQLGAo"},
+        ]
+      },
+      {
+        name:"Down to the mat — glute finisher", badge:"badge-rose", badgeLabel:"resistance band",
+        exercises:[
+          {name:"Banded glute bridges — 3 × 15",                 cue:"Band above knees, push knees OUT. Drive hips up through heels, squeeze hard at top for 1 sec. Feel that glute burn!", vid:"GjLPEfu5PN0"},
+          {name:"Banded clamshells — 3 × 12 each side",          cue:"Side lying, band above knees. Keep feet together and open top knee like a clamshell. Slow and controlled.", vid:"kkDRsYBT6xs"},
+        ]
+      }
+    ]
+  },
+  {
+    label:"Arms",
+    title:"Pilates Arm Burnout",
+    sub:"~7 minutes · Light dumbbells 2–5 lbs",
+    groups:[
+      {
+        name:"Standing pilates arm series", badge:"badge-gold", badgeLabel:"light dumbbells",
+        exercises:[
+          {name:"Pilates arm circles — 20 forward, 20 backward",  cue:"Arms out to sides at shoulder height. Make small controlled circles. The burn creeps up — don't rush it!", vid:"P4Sl5IuoZG0"},
+          {name:"Tricep kickbacks — 3 × 15",                      cue:"Hinge forward slightly, upper arms tucked to sides. Extend arms BACK and squeeze tricep fully. Slow return.", vid:"6SS6K3lAwZ8"},
+          {name:"Lateral raises — 3 × 12 (3 sec slow lower)",     cue:"Raise to shoulder height, then count 3 seconds as you lower. That slow lowering is where the toning magic happens!", vid:"-hyAJdSFzT4"},
+          {name:"Bicep curls with hold — 3 × 10 (2 sec hold)",    cue:"Curl up, hold at top for 2 full seconds. Lower slowly. Keep elbows pinned to your sides throughout.", vid:"MkSxYPEnpws"},
+          {name:"Overhead press — 3 × 12",                        cue:"Start at shoulder height, press up. Lower with control. If back arches, go lighter. Engage your core!", vid:"MkSxYPEnpws"},
+          {name:"Pilates 'W' squeeze — 3 × 15",                   cue:"Elbows bent at 90°, pull shoulder blades together squeezing them toward spine. Great for posture & rear delts!", vid:"P4Sl5IuoZG0"},
+        ]
+      }
+    ]
+  },
+  {
+    label:"Stretch",
+    title:"Cool-Down",
+    sub:"~5 minutes · No equipment needed",
+    groups:[
+      {
+        name:"Full body stretch", badge:"badge-blue", badgeLabel:"static holds",
+        exercises:[
+          {name:"Standing quad stretch — 30 sec each side",        cue:"Hold a wall if needed. Pull heel to glute, keep knees together. You earned this!",  vid:"goN4rWbQUn4"},
+          {name:"Seated hamstring stretch — 45 sec each side",     cue:"Sit, extend one leg, reach toward foot. Keep back straight — hinge from hip not waist.", vid:"Il1L75v6gq0"},
+          {name:"Figure-four glute stretch — 30 sec each side",    cue:"Lie on back, cross ankle over opposite knee. Pull the thigh toward you. Deep glute stretch.", vid:"IRkRgk2Gc1E"},
+          {name:"Chest opener / shoulder stretch — 30 sec",        cue:"Clasp hands behind back, open chest, roll shoulders back and down. Breathe deep.", vid:"0KXJ3eNZd7A"},
+        ]
+      }
+    ]
+  }
+];
+
+
+let state = {};
+try{ state = JSON.parse(localStorage.getItem('wendy_v1')||'{}'); }catch(e){}
+function save(){ try{ localStorage.setItem('wendy_v1',JSON.stringify(state)); }catch(e){} }
+
+function render(){
+  const root = document.getElementById('sections-root');
+  root.innerHTML = '';
+  PLAN.forEach((section, si) => {
+    const sk = `s${si}`;
+    if(!state[sk]) state[sk]={done:false,ex:{}};
+    const ss = state[sk];
+
+    const outer = document.createElement('div');
+    outer.className = 'section-outer';
+    const lbl = document.createElement('div');
+    lbl.className = 'section-label';
+    lbl.innerHTML = `<span>${section.label}</span>`;
+    outer.appendChild(lbl);
+
+    const card = document.createElement('div');
+    card.className = 'card' + (ss.done ? ' done' : '');
+    let html = `<div class="card-head">
+      <div>
+        <div class="card-title">${section.title}</div>
+        <div class="card-sub">${section.sub}</div>
+      </div>
+      <div class="check-circle${ss.done?' active':''}" onclick="toggleSection(${si})" title="Mark complete">
+        <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="card-body">`;
+
+    section.groups.forEach((grp, gi) => {
+      if(gi > 0) html += `<div class="divider"></div>`;
+      html += `<div class="group-label">
+        <span class="group-name">${grp.name}</span>
+        ${grp.badgeLabel ? `<span class="badge ${grp.badge}">${grp.badgeLabel}</span>` : ''}
+      </div>
+      <ul class="ex-list">`;
+      grp.exercises.forEach((ex, ei) => {
+        const exKey = `${gi}_${ei}`;
+        const uid = `${si}_${gi}_${ei}`;
+        const ticked = ss.ex[exKey] || false;
+        html += `<li class="ex-item${ticked?' ticked':''}">
+          <div class="ex-row">
+            <div class="ex-box" onclick="toggleEx(${si},'${exKey}')">
+              ${ticked?`<svg width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1 3.5l2.5 2.5 4-5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}
+            </div>
+            <div style="flex:1;cursor:pointer" onclick="toggleEx(${si},'${exKey}')">
+              <div class="ex-label">${ex.name}</div>
+              <div class="ex-cue">${ex.cue}</div>
+            </div>
+            <a class="demo-btn" href="https://www.youtube.com/watch?v=${ex.vid}" target="_blank" rel="noopener noreferrer">
+              <svg width="9" height="9" viewBox="0 0 9 9" fill="none"><polygon points="2,1 8,4.5 2,8" fill="currentColor"/></svg>
+              Watch
+            </a>
+          </div>
+        </li>`;
+      });
+      html += `</ul>`;
+    });
+    html += `</div>`;
+    card.innerHTML = html;
+    outer.appendChild(card);
+    root.appendChild(outer);
+  });
+  updateStats();
+}
+
+function toggleSection(si){
+  const sk=`s${si}`;
+  if(!state[sk]) state[sk]={done:false,ex:{}};
+  state[sk].done=!state[sk].done;
+  save(); render();
+}
+function toggleEx(si,exKey){
+  const sk=`s${si}`;
+  if(!state[sk]) state[sk]={done:false,ex:{}};
+  state[sk].ex[exKey]=!state[sk].ex[exKey];
+  save(); render();
+
+}
+
+function updateStats(){
+  let done=0, exDone=0;
+  PLAN.forEach((s,si)=>{
+    const sk=`s${si}`;
+    if(state[sk]&&state[sk].done) done++;
+    if(state[sk]&&state[sk].ex) exDone+=Object.values(state[sk].ex).filter(Boolean).length;
+  });
+  document.getElementById('s-done').textContent=done;
+  document.getElementById('s-ex').textContent=exDone;
+  document.getElementById('prog-txt').textContent=`${done} of ${PLAN.length} sections`;
+  document.getElementById('prog-fill').style.width=(done/PLAN.length*100)+'%';
+}
+render();
+</script>
+</body>
+</html>
